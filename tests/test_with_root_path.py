@@ -1,9 +1,13 @@
-from typing import Any, Dict
 import pydantic
 from fastapi.testclient import TestClient
 
 from unittest import TestCase
 from examples.with_root_path import app, versions
+import fastapi
+
+from tests.fixtures import EXPECTED_ROOT_PATH_V1_API_SCHEMA, \
+    EXPECTED_ROOT_PATH_API_SCHEMA, EXPECTED_ROOT_PATH_V2_API_SCHEMA, \
+    EXPECTED_ROOT_PATH_LATEST_API_SCHEMA
 
 
 class TestWitRootPathExample(TestCase):
@@ -45,232 +49,36 @@ class TestWitRootPathExample(TestCase):
         self.assertEqual(200, test_client.get('/v2/swagger').status_code)
         self.assertEqual(200, test_client.get('/latest/swagger').status_code)
 
-        # openapi
-        expected_response: Dict[str, Any] = {
-            'openapi': '3.1.0',
-            'info': {
-                'title': 'test',
-                'version': '0.1.0'
-            },
-            'servers': [
-                {
-                    'url': '/api'
-                }
-            ],
-            'paths': {
-                '/v1/status': {
-                    'get': {
-                        'tags': [
-                            'Status'
-                        ],
-                        'summary': 'Get Status V1',
-                        'operationId': 'get_status_v1_v1_status_get',
-                        'responses': {
-                            '200': {
-                                'description': 'Successful Response',
-                                'content': {
-                                    'application/json': {
-                                        'schema': {
-                                            'type': 'string',
-                                            'title': 'Response Get Status V1 V1 Status Get'
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                '/v2/status': {
-                    'get': {
-                        'tags': [
-                            'Status'
-                        ],
-                        'summary': 'Get Status V2',
-                        'operationId': 'get_status_v2_v2_status_get',
-                        'responses': {
-                            '200': {
-                                'description': 'Successful Response',
-                                'content': {
-                                    'application/json': {
-                                        'schema': {
-                                            'type': 'string',
-                                            'title': 'Response Get Status V2 V2 Status Get'
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                '/latest/status': {
-                    'get': {
-                        'tags': [
-                            'Status'
-                        ],
-                        'summary': 'Get Status V2',
-                        'operationId': 'get_status_v2_latest_status_get',
-                        'responses': {
-                            '200': {
-                                'description': 'Successful Response',
-                                'content': {
-                                    'application/json': {
-                                        'schema': {
-                                            'type': 'string',
-                                            'title': 'Response Get Status V2 Latest Status Get'
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                '/versions': {
-                    'get': {
-                        'tags': [
-                            'Versions'
-                        ],
-                        'summary': 'Get Versions',
-                        'operationId': 'get_versions_versions_get',
-                        'responses': {
-                            '200': {
-                                'description': 'Successful Response',
-                                'content': {
-                                    'application/json': {
-                                        'schema': {
-                                            'type': 'object',
-                                            'title': 'Response Get Versions Versions Get'
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
         if pydantic.__version__ >= '2.11.0':
             # added 'additionalProperties': True in the /versions API
-            expected_response['paths']['/versions']['get']['responses']['200'][
+            EXPECTED_ROOT_PATH_API_SCHEMA['paths']['/versions']['get']['responses']['200'][
                 'content'
             ]['application/json']['schema']['additionalProperties'] = True
+
         self.assertDictEqual(
-            expected_response,
+            EXPECTED_ROOT_PATH_API_SCHEMA,
             test_client.get('/api/api_schema.json').json()
         )
+
+        if fastapi.__version__ >= '0.132.1':
+            del EXPECTED_ROOT_PATH_V1_API_SCHEMA['servers']
+
         self.assertDictEqual(
-            {
-                'openapi': '3.1.0',
-                'info': {
-                    'title': 'test - v1',
-                    'version': 'v1'
-                },
-                'servers': [
-                    {
-                        'url': '/api'
-                    }
-                ],
-                'paths': {
-                    '/v1/status': {
-                        'get': {
-                            'tags': [
-                                'Status'
-                            ],
-                            'summary': 'Get Status V1',
-                            'operationId': 'get_status_v1_v1_status_get',
-                            'responses': {
-                                '200': {
-                                    'description': 'Successful Response',
-                                    'content': {
-                                        'application/json': {
-                                            'schema': {
-                                                'type': 'string',
-                                                'title': 'Response Get Status V1 V1 Status Get'
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
+            EXPECTED_ROOT_PATH_V1_API_SCHEMA,
             test_client.get('/v1/api_schema.json').json()
         )
+
+        if fastapi.__version__ >= '0.132.1':
+            del EXPECTED_ROOT_PATH_V2_API_SCHEMA['servers']
+
         self.assertDictEqual(
-            {
-                'openapi': '3.1.0',
-                'info': {
-                    'title': 'test - v2',
-                    'version': 'v2'
-                },
-                'servers': [
-                    {
-                        'url': '/api'
-                    }
-                ],
-                'paths': {
-                    '/v2/status': {
-                        'get': {
-                            'tags': [
-                                'Status'
-                            ],
-                            'summary': 'Get Status V2',
-                            'operationId': 'get_status_v2_v2_status_get',
-                            'responses': {
-                                '200': {
-                                    'description': 'Successful Response',
-                                    'content': {
-                                        'application/json': {
-                                            'schema': {
-                                                'type': 'string',
-                                                'title': 'Response Get Status V2 V2 Status Get'
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
+            EXPECTED_ROOT_PATH_V2_API_SCHEMA,
             test_client.get('/v2/api_schema.json').json()
         )
+
+        if fastapi.__version__ >= '0.132.1':
+            del EXPECTED_ROOT_PATH_LATEST_API_SCHEMA['servers']
         self.assertDictEqual(
-            {
-                'openapi': '3.1.0',
-                'info': {
-                    'title': 'test - v2',
-                    'version': 'v2'
-                },
-                'servers': [
-                    {
-                        'url': '/api'
-                    }
-                ],
-                'paths': {
-                    '/latest/status': {
-                        'get': {
-                            'tags': [
-                                'Status'
-                            ],
-                            'summary': 'Get Status V2',
-                            'operationId': 'get_status_v2_latest_status_get',
-                            'responses': {
-                                '200': {
-                                    'description': 'Successful Response',
-                                    'content': {
-                                        'application/json': {
-                                            'schema': {
-                                                'type': 'string',
-                                                'title': 'Response Get Status V2 Latest Status Get'
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
+            EXPECTED_ROOT_PATH_LATEST_API_SCHEMA,
             test_client.get('/latest/api_schema.json').json()
         )
